@@ -1,47 +1,54 @@
-import { useState, useMemo } from "react";
+// frontend/src/nodes/textNode.js
+import { useState, useMemo, useEffect, useRef } from "react";
 import { BaseNode } from "./BaseNode";
 
 export const TextNode = ({ id, data }) => {
   const [currText, setCurrText] = useState(data?.text || "{{input}}");
+  const textAreaRef = useRef(null);
 
-  // 1. Dynamic Variable Extraction
-  // This regex looks for anything inside {{ }}
+  // Variable detection logic
   const variableNames = useMemo(() => {
     const regex = /\{\{\s*([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\}\}/g;
-    const matches = [];
+    const matches = new Set();
     let match;
     while ((match = regex.exec(currText)) !== null) {
-      matches.push(match[1]); // match[1] is the variable name inside the braces
+      matches.add(match[1]);
     }
-    // De-duplicate variables so we don't create two handles for the same name
-    return [...new Set(matches)];
+    return Array.from(matches);
+  }, [currText]);
+
+  useEffect(() => {
+    if (textAreaRef.current) {
+      textAreaRef.current.style.height = 'auto';
+      textAreaRef.current.style.height = `${textAreaRef.current.scrollHeight}px`;
+    }
   }, [currText]);
 
   return (
-    <BaseNode
-      id={id}
-      title="Text"
-      // 2. Pass the extracted variables as inputs to create handles
-      inputs={variableNames}
-      outputs={["output"]}
-    >
+    <BaseNode id={id} title="Text" inputs={variableNames} outputs={["output"]}>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <label style={{ fontSize: '12px', color: '#64748b' }}>Text</label>
         <textarea
-          className="nodrag" 
+          ref={textAreaRef}
+          className="nodrag"
           value={currText}
           onChange={(e) => setCurrText(e.target.value)}
+          placeholder="Enter variables like {{name}}..."
           style={{
-            marginTop: '4px',
             width: '100%',
-            height: `${Math.max(40, currText.split('\n').length * 20)}px`,
             minHeight: '40px',
+            padding: '8px',
             border: '1px solid #cbd5e1',
-            borderRadius: '4px',
-            padding: '4px',
-            resize: 'none', 
-            overflow: 'hidden'
+            borderRadius: '6px',
+            fontSize: '12px',
+            lineHeight: '1.5',
+            color: '#334155',
+            backgroundColor: '#ffffff',
+            resize: 'none',
+            outline: 'none',
+            transition: 'border-color 0.2s',
           }}
+          onFocus={(e) => e.target.style.borderColor = '#6366f1'}
+          onBlur={(e) => e.target.style.borderColor = '#cbd5e1'}
         />
       </div>
     </BaseNode>
