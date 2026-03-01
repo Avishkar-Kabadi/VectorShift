@@ -2,6 +2,7 @@ import { ReactFlowProvider } from "reactflow";
 import { PipelineToolbar } from "./toolbar";
 import { PipelineUI } from "./ui";
 import { SubmitButton } from "./submit";
+import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
   return (

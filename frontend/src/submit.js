@@ -13,7 +13,11 @@ export const SubmitButton = () => {
             const nodes = getNodes();
             const edges = getEdges();
 
-            // sanitize data
+            if (nodes.length === 0 || edges.length === 0) {
+                toast.info("Pipeline is empty");
+                return;
+            }
+
             const formattedNodes = nodes.map(n => ({
                 id: n.id,
             }));
@@ -39,19 +43,17 @@ export const SubmitButton = () => {
 
             const data = await response.json();
 
-            toast.info(`Pipeline analysis successful: Nodes: ${data.num_nodes}
-                 Edges: ${data.num_edges}
-                 Is DAG: ${data.is_dag}`)
-
-
-            console.log(`Nodes: ${data.num_nodes}
-                 Edges: ${data.num_edges}
-                 Is DAG: ${data.is_dag}`);
+            toast.info(`Pipeline analysis successful :                     
+                 Nodes: ${data.num_nodes},
+                 Edges: ${data.num_edges},
+                 Is DAG: ${data.is_dag}`
+            )
 
 
         } catch (err) {
             console.error(err);
             alert("Pipeline analysis failed");
+            toast.error(`err.detail.msg`);
         }
     };
 

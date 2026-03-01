@@ -6,7 +6,6 @@ export const TextNode = ({ id, data }) => {
   const [currText, setCurrText] = useState(data?.text || "{{input}}");
   const textAreaRef = useRef(null);
 
-  // Variable detection logic
   const variableNames = useMemo(() => {
     const regex = /\{\{\s*([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\}\}/g;
     const matches = new Set();
@@ -17,10 +16,13 @@ export const TextNode = ({ id, data }) => {
     return Array.from(matches);
   }, [currText]);
 
+
   useEffect(() => {
     if (textAreaRef.current) {
       textAreaRef.current.style.height = 'auto';
-      textAreaRef.current.style.height = `${textAreaRef.current.scrollHeight}px`;
+      textAreaRef.current.style.height = textAreaRef.current.scrollHeight + 'px';
+      textAreaRef.current.style.width = 'auto';
+      textAreaRef.current.style.width = Math.max(150, textAreaRef.current.scrollWidth) + 'px';
     }
   }, [currText]);
 

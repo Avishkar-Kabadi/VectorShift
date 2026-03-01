@@ -7,9 +7,6 @@ from collections import deque
 app = FastAPI()
 
 
-# ----------------------------
-# ✅ CORS CONFIG (IMPORTANT)
-# ----------------------------
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -22,11 +19,10 @@ app.add_middleware(
 )
 
 
-# ----------------------------
-# ✅ SCHEMAS
-# ----------------------------
 class Node(BaseModel):
     id: str
+    class Config:
+        extra = "ignore"
 
 
 class Edge(BaseModel):
@@ -39,24 +35,19 @@ class Pipeline(BaseModel):
     edges: List[Edge]
 
 
-# ----------------------------
-# ✅ HEALTH CHECK
-# ----------------------------
+
 @app.get("/")
 def health():
     return {"status": "API running"}
 
 
-# ----------------------------
-# ✅ PIPELINE PARSER
-# ----------------------------
+
 @app.post("/pipelines/parse")
 async def parse_pipeline(pipeline: Pipeline):
 
     nodes = pipeline.nodes
     edges = pipeline.edges
 
-    # ---- duplicate node check ----
     node_ids = [n.id for n in nodes]
     if len(node_ids) != len(set(node_ids)):
         raise HTTPException(
@@ -64,11 +55,9 @@ async def parse_pipeline(pipeline: Pipeline):
             detail="Duplicate node IDs detected"
         )
 
-    # ---- graph initialization ----
     adj = {node.id: [] for node in nodes}
     in_degree = {node.id: 0 for node in nodes}
 
-    # ---- edge validation ----
     for e in edges:
         if e.source not in adj or e.target not in adj:
             raise HTTPException(
@@ -79,7 +68,6 @@ async def parse_pipeline(pipeline: Pipeline):
         adj[e.source].append(e.target)
         in_degree[e.target] += 1
 
-    # ---- Kahn's Algorithm ----
     queue = deque([n for n in in_degree if in_degree[n] == 0])
 
     visited = 0
